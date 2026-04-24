@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coupled System Phase Plane Explorer — Math 213</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8f7f4;color:#2c2c2a;padding:20px;max-width:960px;margin:0 auto}
+@media(prefers-color-scheme:dark){body{background:#1a1a1a;color:#e0dfd8}}
+h1{font-size:20px;font-weight:500;margin-bottom:4px}
+.sub{font-size:14px;color:#888;margin-bottom:20px}
+.panel{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:16px;margin-bottom:16px}
+@media(prefers-color-scheme:dark){.panel{background:#242424;border-color:#444}}
+label{font-size:13px;color:#888}
+input[type=text]{width:100%;font-family:'SF Mono',Consolas,'Courier New',monospace;font-size:13px;padding:7px 10px;border:1px solid #d3d1c7;border-radius:6px;background:transparent;color:inherit}
+input[type=text]:focus{outline:none;border-color:#185FA5}
+@media(prefers-color-scheme:dark){input[type=text]{border-color:#555}}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:#d3d1c7;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#185FA5;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#185FA5;cursor:pointer;border:none}
+@media(prefers-color-scheme:dark){input[type=range]{background:#555}input[type=range]::-webkit-slider-thumb{background:#85B7EB}input[type=range]::-moz-range-thumb{background:#85B7EB}}
+button{font-size:13px;padding:6px 14px;border:1px solid #d3d1c7;border-radius:6px;background:transparent;color:inherit;cursor:pointer;transition:background 0.15s}
+button:hover{background:rgba(0,0,0,0.05)}
+@media(prefers-color-scheme:dark){button{border-color:#555}button:hover{background:rgba(255,255,255,0.08)}}
+.pbtn{font-size:11px;padding:3px 10px;margin:2px}
+.sr{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.sl{font-size:14px;color:#888;min-width:40px}
+.sv{font-size:14px;font-weight:500;min-width:40px;text-align:right}
+.cr{display:flex;gap:8px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pt{font-size:13px;font-weight:500;color:#888;margin-bottom:4px;text-align:center}
+.eq{padding:10px 14px;background:#f1efe8;border-radius:8px;font-size:13px;color:#888;font-family:'SF Mono',Consolas,'Courier New',monospace;line-height:1.9;overflow-x:auto}
+@media(prefers-color-scheme:dark){.eq{background:#2a2a2a}}
+code{background:#fff;padding:1px 5px;border-radius:3px;font-size:11px}
+@media(prefers-color-scheme:dark){code{background:#333}}
+canvas{display:block}
+@media(max-width:640px){.g2{grid-template-columns:1fr}.fg{grid-template-columns:1fr!important}body{padding:12px}}
+</style>
+</head>
+<body>
+
+<h1>Coupled system phase plane explorer</h1>
+<p class="sub">Math 213 — Prof. Ludwig</p>
+
+<div class="panel">
+  <div style="font-size:13px;color:#888;margin-bottom:12px">
+    Enter the component functions of your general solution:
+  </div>
+  <div class="fg" style="display:grid;grid-template-columns:auto auto 1fr auto 1fr;gap:6px 8px;align-items:center;margin-bottom:4px">
+    <span></span><span></span>
+    <span style="font-size:11px;color:#aaa;text-align:center">c&#8321; term</span>
+    <span></span>
+    <span style="font-size:11px;color:#aaa;text-align:center">c&#8322; term</span>
+  </div>
+  <div class="fg" style="display:grid;grid-template-columns:auto auto 1fr auto 1fr;gap:6px 8px;align-items:center">
+    <span style="font-size:14px;font-weight:500;color:#993C1D">x&#8321;(t)</span>
+    <span style="font-size:13px;color:#888">=&nbsp;c&#8321;&middot;</span>
+    <input type="text" id="f1" value="cos(t)">
+    <span style="font-size:13px;color:#888">+&nbsp;c&#8322;&middot;</span>
+    <input type="text" id="f3" value="sin(t)">
+    <span style="font-size:14px;font-weight:500;color:#0F6E56">x&#8322;(t)</span>
+    <span style="font-size:13px;color:#888">=&nbsp;c&#8321;&middot;</span>
+    <input type="text" id="f2" value="-cos(t) - sin(t)">
+    <span style="font-size:13px;color:#888">+&nbsp;c&#8322;&middot;</span>
+    <input type="text" id="f4" value="-sin(t) + cos(t)">
+  </div>
+  <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+    <button id="apply-btn">Apply</button>
+    <span id="err-msg" style="font-size:12px;color:#e24b4a"></span>
+  </div>
+  <div style="margin-top:6px;font-size:11px;color:#aaa;line-height:1.6">
+    Type naturally: <code>5e^{8t}</code> <code>3e^{-2t}cos(4t)</code> <code>exp(-t)sin(3t)</code> <code>t^2</code> — curly braces, carets, and implicit multiplication all work
+  </div>
+  <div style="margin-top:8px">
+    <span style="font-size:11px;color:#aaa">presets: </span>
+    <button class="pbtn preset" data-f1="cos(t)" data-f2="-cos(t)-sin(t)" data-f3="sin(t)" data-f4="-sin(t)+cos(t)">center</button>
+    <button class="pbtn preset" data-f1="e^{-t}cos(t)" data-f2="e^{-t}sin(t)" data-f3="-e^{-t}sin(t)" data-f4="e^{-t}cos(t)">spiral sink</button>
+    <button class="pbtn preset" data-f1="e^{t}cos(t)" data-f2="e^{t}sin(t)" data-f3="-e^{t}sin(t)" data-f4="e^{t}cos(t)">spiral source</button>
+    <button class="pbtn preset" data-f1="e^{-t}" data-f2="0" data-f3="0" data-f4="e^{-2t}">stable node</button>
+    <button class="pbtn preset" data-f1="e^{t}" data-f2="0" data-f3="0" data-f4="e^{-t}">saddle</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="sr">
+    <span class="sl">c&#8321;</span>
+    <input type="range" min="-3" max="3" value="1" step="0.1" id="c1" style="flex:1">
+    <span class="sv" id="c1-out">1.0</span>
+  </div>
+  <div class="sr">
+    <span class="sl">c&#8322;</span>
+    <input type="range" min="-3" max="3" value="1" step="0.1" id="c2" style="flex:1">
+    <span class="sv" id="c2-out">1.0</span>
+  </div>
+  <div class="sr">
+    <span class="sl">t max</span>
+    <input type="range" min="1" max="30" value="12.57" step="0.01" id="tmax" style="flex:1">
+    <span class="sv" id="tmax-out">4&#960;</span>
+  </div>
+  <div class="sr">
+    <span class="sl">speed</span>
+    <input type="range" min="0.5" max="5" value="1" step="0.5" id="speed" style="flex:1">
+    <span class="sv" id="speed-out">1.0x</span>
+  </div>
+  <div class="cr">
+    <button id="play-btn" style="min-width:80px">Play</button>
+    <button id="reset-btn" style="min-width:80px">Reset</button>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#888;margin-left:auto;cursor:pointer">
+      <input type="checkbox" id="show-multi"> show family of curves
+    </label>
+  </div>
+</div>
+
+<div class="g2" style="margin-bottom:16px">
+  <div>
+    <div class="pt">phase plane (x&#8321; vs x&#8322;)</div>
+    <div style="position:relative;width:100%;aspect-ratio:1/1"><canvas id="phase" style="width:100%;height:100%"></canvas></div>
+  </div>
+  <div>
+    <div class="pt"><span style="color:#993C1D">x&#8321;(t)</span> and <span style="color:#0F6E56">x&#8322;(t)</span> vs time</div>
+    <div style="position:relative;width:100%;aspect-ratio:1/1"><canvas id="timePlot" style="width:100%;height:100%"></canvas></div>
+  </div>
+</div>
+
+<div class="eq">
+  <span id="eq1"></span><br>
+  <span id="eq2"></span>
+</div>
+
+<script>
+(function(){
+  var C=document.getElementById('phase'),T=document.getElementById('timePlot');
+  var pc=C.getContext('2d'),tc=T.getContext('2d');
+  var c1S=document.getElementById('c1'),c2S=document.getElementById('c2');
+  var tmS=document.getElementById('tmax'),spS=document.getElementById('speed');
+  var c1O=document.getElementById('c1-out'),c2O=document.getElementById('c2-out');
+  var tmO=document.getElementById('tmax-out'),spO=document.getElementById('speed-out');
+  var pB=document.getElementById('play-btn'),rB=document.getElementById('reset-btn');
+  var mC=document.getElementById('show-multi');
+  var e1=document.getElementById('eq1'),e2=document.getElementById('eq2');
+  var eM=document.getElementById('err-msg');
+  var f1I=document.getElementById('f1'),f2I=document.getElementById('f2');
+  var f3I=document.getElementById('f3'),f4I=document.getElementById('f4');
+  var aB=document.getElementById('apply-btn');
+
+  var aId=null,pl=false,tC=0,tMx=4*Math.PI,dt=0.02;
+  var isDk=function(){return window.matchMedia('(prefers-color-scheme:dark)').matches;};
+
+  function parse(str){
+    var s=str.trim();
+    if(s==='0'||s==='+0'||s==='-0')return function(){return 0;};
+    s=s.replace(/\\cdot/g,'*');
+    s=s.replace(/\\left|\\right/g,'');
+    s=s.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g,'(($1)/($2))');
+    s=s.replace(/\\(sin|cos|tan|exp|sqrt|ln|log|pi)\b/gi,'$1');
+    s=s.replace(/\bexp\s*\^\s*\{([^}]*)\}/gi,function(_,a){return 'exp('+a+')';});
+    s=s.replace(/\bexp\s*\^\s*\(([^)]*)\)/gi,function(_,a){return 'exp('+a+')';});
+    s=s.replace(/\be\s*\^\s*\{([^}]*)\}/gi,function(_,a){return 'exp('+a+')';});
+    s=s.replace(/\be\s*\^\s*\(([^)]*)\)/gi,function(_,a){return 'exp('+a+')';});
+    s=s.replace(/\be\s*\^\s*(-?\s*\d*\.?\d*\s*t)/gi,function(_,a){return 'exp('+a+')';});
+    s=s.replace(/\be\s*\^\s*(-?\s*\d+\.?\d*)/gi,function(_,a){return 'exp('+a+')';});
+    s=s.replace(/\{/g,'(');s=s.replace(/\}/g,')');
+    s=s.toLowerCase();
+    s=s.replace(/\bpi\b/g,'(Math.PI)');
+    s=s.replace(/\bcos\b/g,'Math.cos');s=s.replace(/\bsin\b/g,'Math.sin');
+    s=s.replace(/\btan\b/g,'Math.tan');s=s.replace(/\bexp\b/g,'Math.exp');
+    s=s.replace(/\bsqrt\b/g,'Math.sqrt');s=s.replace(/\babs\b/g,'Math.abs');
+    s=s.replace(/\bln\b/g,'Math.log');s=s.replace(/\blog\b/g,'Math.log');
+    s=s.replace(/\^/g,'**');
+    s=s.replace(/(\d)\s*([a-df-z])/g,'$1*$2');
+    s=s.replace(/(\d)\s*(Math\.)/g,'$1*$2');
+    s=s.replace(/(t)\s*(Math\.)/g,'$1*$2');
+    s=s.replace(/(\))\s*(Math\.)/g,'$1*$2');
+    s=s.replace(/(\))\s*(\d)/g,'$1*$2');
+    s=s.replace(/(\))\s*(t\b)/g,'$1*$2');
+    s=s.replace(/(\))\s*(\()/g,'$1*$2');
+    s=s.replace(/(t)\s*(\()/g,'$1*$2');
+    try{
+      var fn=new Function('t','return ('+s+');');
+      var v1=fn(0),v2=fn(0.5),v3=fn(1);
+      if(!isFinite(v1)&&!isFinite(v2)&&!isFinite(v3))return null;
+      return fn;
+    }catch(ex){return null;}
+  }
+
+  var fn1,fn2,fn3,fn4;
+  var rF1='cos(t)',rF2='-cos(t)-sin(t)',rF3='sin(t)',rF4='-sin(t)+cos(t)';
+
+  function compile(){
+    var a=parse(f1I.value),b=parse(f2I.value),c=parse(f3I.value),d=parse(f4I.value);
+    var bad=[];
+    if(!a)bad.push('x\u2081 c\u2081');if(!b)bad.push('x\u2082 c\u2081');
+    if(!c)bad.push('x\u2081 c\u2082');if(!d)bad.push('x\u2082 c\u2082');
+    if(bad.length){eM.textContent='Can\u2019t parse: '+bad.join(', ')+'. Try e.g. 5e^{8t} or 3exp(-2t)cos(t)';return false;}
+    fn1=a;fn2=b;fn3=c;fn4=d;
+    rF1=f1I.value.trim();rF2=f2I.value.trim();rF3=f3I.value.trim();rF4=f4I.value.trim();
+    eM.textContent='';return true;
+  }
+  compile();
+
+  function X1(t,c1,c2){var v=c1*fn1(t)+c2*fn3(t);return isFinite(v)?v:NaN;}
+  function X2(t,c1,c2){var v=c1*fn2(t)+c2*fn4(t);return isFinite(v)?v:NaN;}
+
+  var coC=function(){return isDk()?'#F0997B':'#993C1D';};
+  var teC=function(){return isDk()?'#5DCAA5':'#0F6E56';};
+  var blC=function(){return isDk()?'#85B7EB':'#185FA5';};
+  var axC=function(){return isDk()?'rgba(255,255,255,0.25)':'rgba(0,0,0,0.25)';};
+  var grC=function(){return isDk()?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.06)';};
+  var txC=function(){return isDk()?'rgba(255,255,255,0.5)':'rgba(0,0,0,0.45)';};
+  var ftC=function(){return isDk()?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.08)';};
+  var bgP=function(){return isDk()?'rgba(0,0,0,0.55)':'rgba(255,255,255,0.88)';};
+  var font='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+
+  function resz(cv){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cv.getContext('2d').setTransform(d,0,0,d,0,0);}
+  function resAll(){resz(C);resz(T);}
+
+  function niceStep(range){
+    if(range<=0)return 1;
+    var p=Math.pow(10,Math.floor(Math.log10(range)));
+    var n=range/p;
+    if(n<=2)return 0.5*p;
+    if(n<=5)return p;
+    return 2*p;
+  }
+
+  function getSc(c1,c2){
+    var m=0;for(var i=0;i<=300;i++){var t=i*tMx/300;
+    var a=X1(t,c1,c2),b=X2(t,c1,c2);
+    if(isNaN(a)||isNaN(b))continue;
+    var r=Math.sqrt(a*a+b*b);if(r>m&&r<1e8)m=r;}
+    return Math.max(m*1.3,0.5);
+  }
+  function getYSc(c1,c2){
+    var m=0;for(var i=0;i<=300;i++){var t=i*tMx/300;
+    var a=Math.abs(X1(t,c1,c2)),b=Math.abs(X2(t,c1,c2));
+    if(isFinite(a)&&a<1e8&&a>m)m=a;
+    if(isFinite(b)&&b<1e8&&b>m)m=b;}
+    return Math.max(m*1.3,0.5);
+  }
+
+  function toP(x,y,sc,w,h){var cx=w/2,cy=h/2,s=Math.min(w,h)/2/sc*0.82;return[cx+x*s,cy-y*s];}
+  function toT2(tv,yv,ys,w,h){var pad=40;return[pad+(tv/tMx)*(w-pad-10),h/2-yv*((h/2-pad)/ys)];}
+
+  function fmtN(v){if(Math.abs(v)>=100)return v.toFixed(0);if(v%1===0)return v.toString();return v.toFixed(1);}
+
+  function drawPhaseGrid(sc,w,h){
+    pc.strokeStyle=grC();pc.lineWidth=0.5;
+    var st=niceStep(sc);
+    for(var v=-Math.ceil(sc/st)*st;v<=sc*1.01;v+=st){
+      if(Math.abs(v)<st*0.01)continue;
+      var a=toP(v,-sc,sc,w,h),b=toP(v,sc,sc,w,h);
+      pc.beginPath();pc.moveTo(a[0],a[1]);pc.lineTo(b[0],b[1]);pc.stroke();
+      a=toP(-sc,v,sc,w,h);b=toP(sc,v,sc,w,h);
+      pc.beginPath();pc.moveTo(a[0],a[1]);pc.lineTo(b[0],b[1]);pc.stroke();
+    }
+  }
+
+  function drawPhaseAxes(sc,w,h){
+    pc.strokeStyle=axC();pc.lineWidth=1;
+    var l=toP(-sc,0,sc,w,h),r=toP(sc,0,sc,w,h);
+    pc.beginPath();pc.moveTo(l[0],l[1]);pc.lineTo(r[0],r[1]);pc.stroke();
+    var tp=toP(0,sc,sc,w,h),bt=toP(0,-sc,sc,w,h);
+    pc.beginPath();pc.moveTo(tp[0],tp[1]);pc.lineTo(bt[0],bt[1]);pc.stroke();
+    pc.fillStyle=coC();pc.font='500 12px '+font;
+    pc.textAlign='center';pc.textBaseline='middle';
+    pc.fillText('x\u2081',r[0]-2,r[1]-12);
+    pc.fillStyle=teC();pc.fillText('x\u2082',tp[0]+14,tp[1]+6);
+    var st=niceStep(sc);
+    pc.font='11px '+font;pc.fillStyle=txC();
+    for(var v=-Math.ceil(sc/st)*st;v<=sc*1.01;v+=st){
+      if(Math.abs(v)<st*0.01)continue;var lb=fmtN(v);
+      var p=toP(v,0,sc,w,h);pc.textAlign='center';pc.textBaseline='top';pc.fillText(lb,p[0],p[1]+5);
+      var q=toP(0,v,sc,w,h);pc.textAlign='right';pc.textBaseline='middle';pc.fillText(lb,q[0]-5,q[1]);
+    }
+  }
+
+  function pill(ctx,x,y,txt,col,al){
+    ctx.font='500 12px '+font;var tw=ctx.measureText(txt).width,pd=4,rr=3,rh=17;
+    var rx=al==='center'?x-tw/2-pd:x-pd,ry=al==='center'?y:y-8;
+    ctx.fillStyle=bgP();
+    ctx.beginPath();ctx.moveTo(rx+rr,ry);ctx.lineTo(rx+tw+pd*2-rr,ry);
+    ctx.quadraticCurveTo(rx+tw+pd*2,ry,rx+tw+pd*2,ry+rr);
+    ctx.lineTo(rx+tw+pd*2,ry+rh-rr);ctx.quadraticCurveTo(rx+tw+pd*2,ry+rh,rx+tw+pd*2-rr,ry+rh);
+    ctx.lineTo(rx+rr,ry+rh);ctx.quadraticCurveTo(rx,ry+rh,rx,ry+rh-rr);
+    ctx.lineTo(rx,ry+rr);ctx.quadraticCurveTo(rx,ry,rx+rr,ry);
+    ctx.closePath();ctx.fill();ctx.fillStyle=col;
+    if(al==='center'){ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(txt,x,y+2);}
+    else{ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,x,y);}
+  }
+
+  function drawProj(xv,yv,sc,w,h){
+    var p=toP(xv,yv,sc,w,h),a=toP(xv,0,sc,w,h),b=toP(0,yv,sc,w,h);
+    pc.setLineDash([3,3]);pc.strokeStyle=isDk()?'rgba(255,255,255,0.2)':'rgba(0,0,0,0.15)';pc.lineWidth=1;
+    pc.beginPath();pc.moveTo(p[0],p[1]);pc.lineTo(a[0],a[1]);pc.stroke();
+    pc.beginPath();pc.moveTo(p[0],p[1]);pc.lineTo(b[0],b[1]);pc.stroke();
+    pc.setLineDash([]);
+    pc.fillStyle=coC();pc.beginPath();pc.arc(a[0],a[1],4,0,6.3);pc.fill();
+    pc.fillStyle=teC();pc.beginPath();pc.arc(b[0],b[1],4,0,6.3);pc.fill();
+    pill(pc,a[0],a[1]+8,'x\u2081 = '+xv.toFixed(2),coC(),'center');
+    pill(pc,b[0]+10,b[1],'x\u2082 = '+yv.toFixed(2),teC(),'left');
+  }
+
+  function drawTraj(c1,c2,tE,sc,w,h,col,lw,main){
+    if(Math.abs(c1)<0.001&&Math.abs(c2)<0.001)return;
+    pc.strokeStyle=col;pc.lineWidth=lw;pc.beginPath();var f=true;
+    for(var t=0;t<=tE;t+=dt){
+      var v1=X1(t,c1,c2),v2=X2(t,c1,c2);
+      if(isNaN(v1)||isNaN(v2)||Math.abs(v1)>1e8||Math.abs(v2)>1e8)break;
+      var p=toP(v1,v2,sc,w,h);
+      if(f){pc.moveTo(p[0],p[1]);f=false;}else pc.lineTo(p[0],p[1]);
+    }pc.stroke();
+    if(!main)return;
+    var s1=X1(0,c1,c2),s2=X2(0,c1,c2);
+    if(isFinite(s1)&&isFinite(s2)){var sp=toP(s1,s2,sc,w,h);pc.strokeStyle=col;pc.lineWidth=1.5;pc.beginPath();pc.arc(sp[0],sp[1],5,0,6.3);pc.stroke();}
+    if(tE>0){
+      var xv=X1(tE,c1,c2),yv=X2(tE,c1,c2);
+      if(isNaN(xv)||isNaN(yv)||Math.abs(xv)>1e8||Math.abs(yv)>1e8)return;
+      var dp=toP(xv,yv,sc,w,h);drawProj(xv,yv,sc,w,h);
+      pc.fillStyle=col;pc.beginPath();pc.arc(dp[0],dp[1],6,0,6.3);pc.fill();
+      var lb='t = '+tC.toFixed(1);var tw=pc.measureText(lb).width;
+      var lx=dp[0]+12,ly=dp[1]-14;
+      if(lx+tw+8>w)lx=dp[0]-tw-20;if(ly-18<0)ly=dp[1]+22;
+      pill(pc,lx,ly-3,lb,isDk()?'#FAEEDA':'#412402','left');
+    }
+  }
+
+  function drawTime(c1,c2,tE,ys,w,h){
+    tc.clearRect(0,0,w,h);var pad=40;
+    tc.strokeStyle=grC();tc.lineWidth=0.5;
+    var ySt=niceStep(ys);
+    for(var v=-Math.ceil(ys/ySt)*ySt;v<=ys*1.01;v+=ySt){
+      if(Math.abs(v)<ySt*0.01)continue;
+      var p=toT2(0,v,ys,w,h);tc.beginPath();tc.moveTo(pad,p[1]);tc.lineTo(w-10,p[1]);tc.stroke();
+    }
+    var nT=Math.min(8,Math.max(4,Math.round(tMx/Math.PI)));var tSt=tMx/nT;
+    for(var i=1;i<=nT;i++){var xp=toT2(i*tSt,0,ys,w,h);tc.beginPath();tc.moveTo(xp[0],pad-10);tc.lineTo(xp[0],h-pad+10);tc.stroke();}
+    tc.strokeStyle=axC();tc.lineWidth=1;var z=toT2(0,0,ys,w,h);
+    tc.beginPath();tc.moveTo(pad,z[1]);tc.lineTo(w-10,z[1]);tc.stroke();
+    tc.beginPath();tc.moveTo(pad,pad-10);tc.lineTo(pad,h-pad+10);tc.stroke();
+    tc.fillStyle=txC();tc.font='11px '+font;tc.textAlign='center';tc.textBaseline='top';
+    for(var i=1;i<=nT;i++){var tv=i*tSt;var xp=toT2(tv,0,ys,w,h);
+    var pv=tv/Math.PI;var lb=Math.abs(pv-Math.round(pv))<0.05?(Math.round(pv)===1?'\u03C0':Math.round(pv)+'\u03C0'):tv.toFixed(1);
+    tc.fillText(lb,xp[0],z[1]+5);}
+    tc.textAlign='right';tc.textBaseline='middle';
+    for(var v=-Math.ceil(ys/ySt)*ySt;v<=ys*1.01;v+=ySt){if(Math.abs(v)<ySt*0.01)continue;var p=toT2(0,v,ys,w,h);tc.fillText(fmtN(v),pad-5,p[1]);}
+    tc.fillText('t',w-6,z[1]+14);
+    function crv(fn,col,lw,te){tc.strokeStyle=col;tc.lineWidth=lw;tc.beginPath();var f=true;
+    for(var t=0;t<=te;t+=dt){var val=fn(t);if(!isFinite(val)||Math.abs(val)>1e8)break;
+    var p=toT2(t,val,ys,w,h);if(f){tc.moveTo(p[0],p[1]);f=false;}else tc.lineTo(p[0],p[1]);}tc.stroke();}
+    var cG=isDk()?'rgba(240,153,123,0.15)':'rgba(153,60,29,0.12)';
+    var tG=isDk()?'rgba(93,202,165,0.15)':'rgba(15,110,86,0.12)';
+    crv(function(t){return X1(t,c1,c2);},cG,1.5,tMx);
+    crv(function(t){return X2(t,c1,c2);},tG,1.5,tMx);
+    crv(function(t){return X1(t,c1,c2);},coC(),2.5,tE);
+    crv(function(t){return X2(t,c1,c2);},teC(),2.5,tE);
+    if(tE>0){
+      var xv=X1(tE,c1,c2),yv=X2(tE,c1,c2);if(!isFinite(xv)||!isFinite(yv))return;
+      var d1=toT2(tE,xv,ys,w,h),d2=toT2(tE,yv,ys,w,h);
+      tc.setLineDash([3,3]);tc.strokeStyle=isDk()?'rgba(255,255,255,0.2)':'rgba(0,0,0,0.15)';tc.lineWidth=1;
+      tc.beginPath();tc.moveTo(d1[0],pad-10);tc.lineTo(d1[0],h-pad+10);tc.stroke();tc.setLineDash([]);
+      tc.strokeStyle=coC();tc.lineWidth=0.8;tc.setLineDash([3,3]);
+      tc.beginPath();tc.moveTo(d1[0],d1[1]);tc.lineTo(pad,d1[1]);tc.stroke();
+      tc.strokeStyle=teC();tc.beginPath();tc.moveTo(d2[0],d2[1]);tc.lineTo(pad,d2[1]);tc.stroke();tc.setLineDash([]);
+      tc.fillStyle=coC();tc.beginPath();tc.arc(pad,d1[1],3,0,6.3);tc.fill();
+      tc.fillStyle=teC();tc.beginPath();tc.arc(pad,d2[1],3,0,6.3);tc.fill();
+      tc.fillStyle=coC();tc.beginPath();tc.arc(d1[0],d1[1],5,0,6.3);tc.fill();
+      tc.fillStyle=teC();tc.beginPath();tc.arc(d2[0],d2[1],5,0,6.3);tc.fill();
+      tc.font='500 11px '+font;tc.textAlign='left';tc.textBaseline='middle';
+      tc.fillStyle=coC();tc.fillText('x\u2081='+xv.toFixed(2),d1[0]+8,d1[1]);
+      tc.fillStyle=teC();tc.fillText('x\u2082='+yv.toFixed(2),d2[0]+8,d2[1]);
+    }
+    tc.font='500 12px '+font;tc.textAlign='left';
+    tc.fillStyle=coC();tc.fillRect(pad,9,14,3);tc.fillText('x\u2081(t)',pad+18,14);
+    var off=pad+18+tc.measureText('x\u2081(t)').width+16;
+    tc.fillStyle=teC();tc.fillRect(off,9,14,3);tc.fillText('x\u2082(t)',off+18,14);
+  }
+
+  function upEq(c1,c2){
+    var xv=X1(tC,c1,c2),yv=X2(tC,c1,c2);
+    e1.innerHTML='<span style="color:'+coC()+'">x\u2081</span>(t) = ('+c1.toFixed(1)+')('+rF1+') + ('+c2.toFixed(1)+')('+rF3+') = <span style="color:'+coC()+';font-weight:500">'+(isFinite(xv)?xv.toFixed(2):'---')+'</span>';
+    e2.innerHTML='<span style="color:'+teC()+'">x\u2082</span>(t) = ('+c1.toFixed(1)+')('+rF2+') + ('+c2.toFixed(1)+')('+rF4+') = <span style="color:'+teC()+';font-weight:500">'+(isFinite(yv)?yv.toFixed(2):'---')+'</span>';
+  }
+
+  function draw(){
+    var c1=parseFloat(c1S.value),c2=parseFloat(c2S.value);
+    var pw=C.getBoundingClientRect().width,ph=C.getBoundingClientRect().height;
+    var tw=T.getBoundingClientRect().width,th=T.getBoundingClientRect().height;
+    var sc=getSc(c1,c2);
+    if(mC.checked){var ps=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];for(var i=0;i<ps.length;i++){var s2=getSc(ps[i][0],ps[i][1]);if(s2>sc)sc=s2;}}
+    sc=Math.min(sc,1e6);sc=Math.max(sc,0.5);
+    var ys=Math.min(getYSc(c1,c2),1e6);
+    pc.clearRect(0,0,pw,ph);drawPhaseGrid(sc,pw,ph);drawPhaseAxes(sc,pw,ph);
+    if(mC.checked){var ps=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];for(var i=0;i<ps.length;i++)drawTraj(ps[i][0],ps[i][1],tMx,sc,pw,ph,ftC(),1,false);}
+    drawTraj(c1,c2,tC,sc,pw,ph,blC(),2.5,true);
+    drawTime(c1,c2,tC,ys,tw,th);upEq(c1,c2);
+  }
+
+  function anim(){var sp=parseFloat(spS.value);tC+=dt*sp;if(tC>tMx)tC=tMx;draw();
+  if(tC<tMx)aId=requestAnimationFrame(anim);else{pl=false;pB.textContent='Play';}}
+
+  aB.addEventListener('click',function(){if(compile()){tC=0;if(pl){cancelAnimationFrame(aId);pl=false;pB.textContent='Play';}draw();}});
+  [f1I,f2I,f3I,f4I].forEach(function(el){el.addEventListener('keydown',function(ev){if(ev.key==='Enter')aB.click();});});
+  document.querySelectorAll('.preset').forEach(function(btn){btn.addEventListener('click',function(){f1I.value=btn.dataset.f1;f2I.value=btn.dataset.f2;f3I.value=btn.dataset.f3;f4I.value=btn.dataset.f4;aB.click();});});
+  pB.addEventListener('click',function(){if(pl){cancelAnimationFrame(aId);pl=false;pB.textContent='Play';}else{if(tC>=tMx)tC=0;pl=true;pB.textContent='Pause';anim();}});
+  rB.addEventListener('click',function(){cancelAnimationFrame(aId);pl=false;pB.textContent='Play';tC=0;draw();});
+  c1S.addEventListener('input',function(){c1O.textContent=parseFloat(c1S.value).toFixed(1);tC=0;if(pl){cancelAnimationFrame(aId);pl=false;pB.textContent='Play';}draw();});
+  c2S.addEventListener('input',function(){c2O.textContent=parseFloat(c2S.value).toFixed(1);tC=0;if(pl){cancelAnimationFrame(aId);pl=false;pB.textContent='Play';}draw();});
+  tmS.addEventListener('input',function(){var v=parseFloat(tmS.value);tMx=v;var pv=v/Math.PI;tmO.textContent=Math.abs(pv-Math.round(pv))<0.05?Math.round(pv)+'\u03C0':v.toFixed(1);tC=0;if(pl){cancelAnimationFrame(aId);pl=false;pB.textContent='Play';}draw();});
+  spS.addEventListener('input',function(){spO.textContent=parseFloat(spS.value).toFixed(1)+'x';});
+  mC.addEventListener('change',draw);
+  window.addEventListener('resize',function(){resAll();draw();});
+  resAll();draw();
+})();
+</script>
+</body>
+</html>
